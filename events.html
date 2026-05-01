@@ -1,0 +1,221 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Browse all college events at Graphic Era University – Technology, Cultural, Sports, Academic workshops and more.">
+  <title>Browse Events – EventHub | Graphic Era</title>
+  <link rel="stylesheet" href="style.css?v=1.2">
+
+</head>
+<body>
+
+  <div class="toast-container" id="toastContainer"></div>
+
+  <!-- Navbar -->
+  <nav class="navbar solid" id="navbar">
+    <div class="nav-container">
+      <a href="index.html" class="navbar-brand">
+        <img src="https://geu.ac.in/wp-content/uploads/2023/03/geu_white.svg" alt="GEU Logo" style="height: 45px; width: auto; vertical-align: middle; margin-right: 12px; filter: drop-shadow(0 0 10px rgba(255,255,255,0.15));">
+        EventHub
+      </a>
+      <ul class="navbar-menu" id="navbarMenu">
+        <li><a href="index.html">Home</a></li>
+        <li><a href="events.html" class="active">Events</a></li>
+        <li><a href="login.html">Dashboard</a></li>
+        <li><a href="login.html" class="nav-register-btn">Login</a></li>
+      </ul>
+      <button class="hamburger" id="hamburger" aria-label="Toggle menu">
+        <span></span><span></span><span></span>
+      </button>
+    </div>
+  </nav>
+
+  <!-- Filters Bar -->
+  <div class="filters-bar">
+    <div class="container">
+      <div class="filters-inner">
+        <div class="search-box">
+          <span class="search-icon">🔍</span>
+          <input type="text" id="searchInput" placeholder="Search events by name, description...">
+        </div>
+        <div class="filter-pills">
+          <button class="pill active" data-filter="all">All</button>
+          <button class="pill" data-filter="technology">🤖 Technology</button>
+          <button class="pill" data-filter="cultural">🎭 Cultural</button>
+          <button class="pill" data-filter="sports">⚽ Sports</button>
+          <button class="pill" data-filter="academic">📚 Academic</button>
+          <button class="pill" data-filter="workshop">🛠️ Workshop</button>
+        </div>
+
+      </div>
+    </div>
+  </div>
+
+  <!-- Events Grid -->
+  <section style="padding: 0 0 60px;">
+    <div class="container">
+      <div class="events-toolbar">
+        <div class="events-count">Showing <strong id="eventCount">8</strong> events</div>
+      </div>
+
+      <div class="events-grid grid-3" id="eventsGrid">
+
+        <!-- Dynamically loaded -->
+
+      </div><!-- end events grid -->
+
+      <div id="noEventsMsg" class="no-events" style="display:none;">
+        <div class="emoji">🔍</div>
+        <h3>No events found</h3>
+        <p>Try a different search term or category.</p>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- Footer -->
+  <footer class="footer">
+    <div class="container">
+      <div class="footer-content">
+        <div class="footer-section">
+          <h3>⚡ EventHub</h3>
+          <p style="font-size:0.875rem; opacity:0.65; margin-top:10px; line-height:1.7;">Your gateway to exciting college events and campus community engagement at Graphic Era University.</p>
+        </div>
+        <div class="footer-section">
+          <h3>Quick Links</h3>
+          <ul class="footer-links">
+            <li><a href="index.html">Home</a></li>
+            <li><a href="events.html">Events</a></li>
+            <li><a href="login.html">Login</a></li>
+            <li><a href="register.html">Register</a></li>
+          </ul>
+        </div>
+        <div class="footer-section">
+          <h3>For Organizers</h3>
+          <ul class="footer-links">
+            <li><a href="organizer-dashboard.html">Create Event</a></li>
+            <li><a href="organizer-dashboard.html">Manage Events</a></li>
+            <li><a href="#">Guidelines</a></li>
+          </ul>
+        </div>
+        <div class="footer-section">
+          <h3>Contact</h3>
+          <ul class="footer-links">
+            <li>📧 GraphicEra@eventhub.edu</li>
+            <li>📍 Graphic Era Campus, India</li>
+          </ul>
+        </div>
+      </div>
+      <div class="footer-bottom">
+        <p>&copy; 2026 EventHub – Smart College Event Portal. All rights reserved.</p>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Registration Modal -->
+  <div class="modal-overlay" id="registerModal">
+    <div class="modal">
+      <div class="modal-header">
+        <h2 style="font-size:1.3rem;">🎯 Register for Event</h2>
+        <button class="modal-close" id="closeModal">✕</button>
+      </div>
+      <p id="modalEventName" style="background:linear-gradient(135deg,#6c63ff,#f5576c);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;font-weight:700;font-size:1rem;margin-bottom:20px;"></p>
+      <p style="color:#6b7280;font-size:0.9rem;margin-bottom:20px;">Please login or create an account to register for this event.</p>
+      <div style="display:flex;gap:12px;">
+        <a href="login.html" class="btn btn-primary" style="flex:1;">Login to Register</a>
+        <a href="register.html" class="btn btn-outline" style="flex:1; color:#6c63ff; border-color:#6c63ff;">Create Account</a>
+      </div>
+    </div>
+  </div>
+
+  <script src="js/main.js"></script>
+  <script src="js/events.js"></script>
+  <script>
+    // Compact Sticky Filter Effect
+    window.addEventListener('scroll', () => {
+      const filtersBar = document.querySelector('.filters-bar');
+      if (window.scrollY > 200) {
+        filtersBar.classList.add('stuck');
+      } else {
+        filtersBar.classList.remove('stuck');
+      }
+    });
+  </script>
+
+  <!-- Registration Modal -->
+  <div class="modal-overlay" id="regModal">
+    <div class="modal" style="max-width: 500px;">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:20px;">
+        <h3 id="regEventTitle" style="font-weight:800; font-size:1.4rem;">Register for Event</h3>
+        <button class="btn-ghost" onclick="document.getElementById('regModal').classList.remove('active')" style="padding:4px 8px; font-size:1.2rem;">✕</button>
+      </div>
+      <form id="regForm" style="display:flex; flex-direction:column; gap:16px; overflow-y: auto; max-height: 80vh; padding-right: 8px;">
+        <input type="hidden" id="regEventId" value="">
+        
+        <!-- Registration Type Toggle -->
+        <div class="form-group" style="display: flex; gap: 20px; margin-bottom: 8px;">
+          <label style="display: flex; align-items: center; gap: 8px; font-weight: 600; font-size: 0.95rem; cursor: pointer; color: var(--text-color);">
+            <input type="radio" name="regType" value="solo" checked onchange="toggleRegType(this.value)"> Individual
+          </label>
+          <label style="display: flex; align-items: center; gap: 8px; font-weight: 600; font-size: 0.95rem; cursor: pointer; color: var(--text-color);">
+            <input type="radio" name="regType" value="group" onchange="toggleRegType(this.value)"> Group / Team
+          </label>
+        </div>
+
+        <!-- Group Name -->
+        <div class="form-group" id="regGroupContainer" style="display: none; padding: 16px; background: rgba(99, 102, 241, 0.05); border: 1px solid rgba(99, 102, 241, 0.2); border-radius: 12px;">
+          <label style="display:block; margin-bottom:8px; font-weight:600; font-size:0.9rem; color: var(--color-primary);">Group / Team Name</label>
+          <input type="text" id="regGroupName" placeholder="e.g. Code Ninjas" style="width:100%; padding:10px; border:1px solid #ddd; border-radius:8px;">
+        </div>
+
+        <h4 style="font-size: 1.1rem; margin-top: 5px; margin-bottom: -5px; color: var(--text-color);" id="regPrimaryLabel">Participant Details</h4>
+
+        <div class="form-group">
+          <label style="display:block; margin-bottom:6px; font-weight:600; font-size:0.9rem; color: var(--text-color);">Full Name</label>
+          <input type="text" id="regFullName" required placeholder="Enter your full name" style="width:100%; padding:10px; border:1px solid #ddd; border-radius:8px;">
+        </div>
+
+        <div class="form-group">
+          <label style="display:block; margin-bottom:6px; font-weight:600; font-size:0.9rem; color: var(--text-color);">Email Address</label>
+          <input type="email" id="regEmail" required placeholder="Enter your email" style="width:100%; padding:10px; border:1px solid #ddd; border-radius:8px;">
+        </div>
+
+        <div style="display:grid; grid-template-columns:1fr 1fr; gap:12px;">
+          <div class="form-group">
+            <label style="display:block; margin-bottom:6px; font-weight:600; font-size:0.9rem; color: var(--text-color);">Course</label>
+            <input type="text" id="regCourse" required placeholder="e.g. B.Tech" style="width:100%; padding:10px; border:1px solid #ddd; border-radius:8px;">
+          </div>
+          <div class="form-group">
+            <label style="display:block; margin-bottom:6px; font-weight:600; font-size:0.9rem; color: var(--text-color);">Branch</label>
+            <input type="text" id="regBranch" required placeholder="e.g. CSE" style="width:100%; padding:10px; border:1px solid #ddd; border-radius:8px;">
+          </div>
+        </div>
+
+        <div style="display:grid; grid-template-columns:1fr 1fr; gap:12px;">
+          <div class="form-group">
+            <label style="display:block; margin-bottom:6px; font-weight:600; font-size:0.9rem; color: var(--text-color);">Student ID / Roll No</label>
+            <input type="text" id="regStudentId" required placeholder="Official ID" style="width:100%; padding:10px; border:1px solid #ddd; border-radius:8px;">
+          </div>
+          <div class="form-group">
+            <label style="display:block; margin-bottom:6px; font-weight:600; font-size:0.9rem; color: var(--text-color);">Phone Number</label>
+            <input type="tel" id="regPhone" required placeholder="Contact number" style="width:100%; padding:10px; border:1px solid #ddd; border-radius:8px;">
+          </div>
+        </div>
+
+        <!-- Dynamic Team Members -->
+        <div id="teamMembersContainer" style="display: none; flex-direction: column; gap: 16px; margin-top: 10px;">
+           <div style="display: flex; justify-content: space-between; align-items: center;">
+             <h4 style="font-size: 1.1rem; color: var(--color-primary); margin: 0;">Team Members</h4>
+             <button type="button" onclick="addTeamMember()" class="btn btn-primary btn-sm" style="padding: 4px 10px; border-radius: 6px;">+ Add Member</button>
+           </div>
+           <div id="teamMembersList" style="display: flex; flex-direction: column; gap: 16px;"></div>
+        </div>
+
+        <button type="submit" class="btn btn-primary" style="padding:12px; margin-top:8px;">Confirm Registration</button>
+      </form>
+    </div>
+  </div>
+
+</body>
+</html>

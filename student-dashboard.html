@@ -1,0 +1,624 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Student Dashboard – EventHub</title>
+  <link rel="stylesheet" href="style.css">
+  <!-- Cropper.js CSS -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/cropperjs/1.6.1/cropper.min.css" />
+  <style>
+    :root {
+      --sidebar-width: 280px;
+    }
+
+    body { 
+      background: var(--color-black); 
+      color: #fff; 
+      font-family: 'Inter', sans-serif;
+      overflow-x: hidden;
+    }
+
+    /* ── Dashboard Layout ── */
+    .Dashboard-layout {
+      display: flex;
+      min-height: 100vh;
+      margin-top: 0;
+      background: #0a0a0f !important; /* Deep dark base */
+      position: relative;
+      overflow: hidden;
+    }
+    .Dashboard-layout::before {
+      content: '';
+      position: absolute;
+      top: 0; left: 0; right: 0; bottom: 0;
+      background: radial-gradient(circle at 0% 0%, rgba(99, 102, 241, 0.15) 0%, transparent 40%),
+                  radial-gradient(circle at 100% 100%, rgba(236, 72, 153, 0.15) 0%, transparent 40%);
+      pointer-events: none;
+    }
+
+    /* ── Sidebar Redesign ── */
+    .dashboard-sidebar {
+      width: var(--sidebar-width);
+      background: #000000;
+      backdrop-filter: blur(20px);
+      border-right: 1px solid var(--glass-border);
+      position: sticky;
+      top: 0;
+      height: 100vh;
+      padding: 30px 20px 50px;
+      display: flex;
+      flex-direction: column;
+      z-index: 100;
+    }
+
+    .sidebar-brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 40px;
+      padding: 0 10px;
+      text-decoration: none;
+    }
+
+    .sidebar-brand img { height: 38px; }
+    .sidebar-brand span { 
+      font-family: 'Poppins', sans-serif; 
+      font-weight: 800; 
+      font-size: 1.4rem; 
+      background: var(--gradient-neon);
+      -webkit-background-clip: text;
+      background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .profile-section {
+      background: rgba(255, 255, 255, 0.03);
+      border: 1px solid var(--glass-border);
+      border-radius: 20px;
+      padding: 20px;
+      margin-bottom: 30px;
+      text-align: center;
+    }
+
+    .avatar-wrapper {
+      width: 70px;
+      height: 70px;
+      margin: 0 auto 12px;
+      border: 2px solid var(--color-primary);
+      padding: 3px;
+      border-radius: 50%;
+      cursor: pointer;
+      position: relative;
+    }
+
+    .profile-avatar {
+      width: 100%;
+      height: 100%;
+      border-radius: 50%;
+      background: var(--gradient-neon);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 800;
+      font-size: 1.2rem;
+      background-size: cover;
+      background-position: center;
+    }
+
+    .sidebar-nav { display: flex; flex-direction: column; gap: 8px; }
+    
+    .sidebar-nav-item {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      padding: 14px 18px;
+      border-radius: 14px;
+      color: rgba(255, 255, 255, 0.75);
+      text-decoration: none;
+      font-weight: 500;
+      font-size: 0.95rem;
+      transition: var(--transition);
+    }
+
+    .sidebar-nav-item:hover {
+      background: rgba(255, 255, 255, 0.05);
+      color: #fff;
+    }
+
+    .sidebar-nav-item.active {
+      background: var(--gradient-neon);
+      color: #fff !important;
+      box-shadow: 0 4px 15px rgba(99, 102, 241, 0.3);
+      font-weight: 700;
+    }
+
+    .sidebar-nav-item.active span {
+      filter: brightness(0) invert(1);
+    }
+
+    /* ── Main Content ── */
+    .dashboard-content {
+      flex: 1;
+      padding: 0;
+      overflow-y: auto;
+      width: 100%;
+      position: relative;
+      z-index: 1;
+    }
+
+    .dashboard-header h1 { 
+      font-size: 2.5rem; 
+      font-weight: 800; 
+      margin-bottom: 10px; 
+      color: #fff;
+      letter-spacing: -1px;
+    }
+    .dashboard-header p { color: rgba(255, 255, 255, 0.7); font-size: 1.1rem; font-weight: 500; }
+
+    /* ── Stats Row ── */
+    .stats-row { 
+      display: grid; 
+      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); 
+      gap: 20px; 
+      margin: 40px 0; 
+    }
+
+    .stat-card {
+      background: var(--glass-bg);
+      backdrop-filter: blur(10px);
+      border: 1px solid var(--glass-border);
+      border-radius: 24px;
+      padding: 24px;
+      display: flex;
+      align-items: center;
+      gap: 20px;
+      transition: var(--transition);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .stat-card::after {
+      content: '';
+      position: absolute;
+      top: 0; left: 0; right: 0; height: 2px;
+      background: var(--gradient-neon);
+      opacity: 0;
+      transition: var(--transition);
+    }
+
+    .stat-card:hover {
+      transform: translateY(-5px);
+      border-color: rgba(99, 102, 241, 0.3);
+      background: rgba(255, 255, 255, 0.05);
+    }
+
+    .stat-card:hover::after { opacity: 1; }
+
+    .stat-icon {
+      width: 56px;
+      height: 56px;
+      border-radius: 16px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.5rem;
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+    }
+
+    .stat-card-info h3 { font-size: 2rem; font-weight: 800; margin-bottom: 2px; transition: var(--transition); }
+    .stat-card-info p { font-size: 0.85rem; color: rgba(255, 255, 255, 0.65); font-weight: 600; }
+    
+    .updated {
+      color: var(--color-success) !important;
+      transform: scale(1.1);
+    }
+
+    /* ── Sections ── */
+    .dashboard-section {
+      background: rgba(255, 255, 255, 0.02);
+      backdrop-filter: blur(10px);
+      border: 1px solid var(--glass-border);
+      border-radius: 32px;
+      padding: 36px;
+      margin-bottom: 40px;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.2);
+    }
+
+    .section-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 28px;
+    }
+
+    .section-title {
+      font-size: 1.3rem;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    /* ── Event Cards ── */
+    .my-events-grid { 
+      display: grid; 
+      grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); 
+      gap: 20px; 
+    }
+
+    .registered-card {
+      background: rgba(255, 255, 255, 0.03);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      border-radius: 20px;
+      padding: 24px;
+      transition: var(--transition);
+    }
+
+    .registered-card:hover {
+      background: rgba(255, 255, 255, 0.06);
+      border-color: var(--color-primary);
+      transform: scale(1.02);
+    }
+
+    .event-icon-box {
+      width: 48px;
+      height: 48px;
+      border-radius: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.4rem;
+    }
+
+    .event-meta {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      margin: 20px 0;
+      padding: 15px 0;
+      border-top: 1px solid rgba(255, 255, 255, 0.05);
+      border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+    }
+
+    .event-meta-item {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 0.85rem;
+      color: rgba(255, 255, 255, 0.6);
+    }
+
+    .countdown {
+      background: rgba(99, 102, 241, 0.1);
+      border-radius: 14px;
+      padding: 12px;
+      text-align: center;
+      font-size: 0.8rem;
+      color: var(--color-primary);
+      font-weight: 600;
+    }
+
+    .countdown strong {
+      display: block;
+      font-size: 1.2rem;
+      margin-bottom: 2px;
+    }
+
+    /* ── Trending ── */
+    .trending-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 16px 20px;
+      background: rgba(255, 255, 255, 0.02);
+      border: 1px solid rgba(255, 255, 255, 0.05);
+      border-radius: 18px;
+      transition: var(--transition);
+    }
+
+    .trending-item:hover {
+      background: rgba(255, 255, 255, 0.05);
+      border-color: rgba(99, 102, 241, 0.3);
+    }
+
+    /* ── Responsive ── */
+    @media (max-width: 1024px) {
+      .dashboard-sidebar { width: 80px; padding: 20px 10px; }
+      .sidebar-brand span, .profile-section h4, .profile-section p, .sidebar-nav-item span:last-child { display: none; }
+      .profile-section { padding: 10px; }
+      .avatar-wrapper { width: 50px; height: 50px; }
+      .sidebar-nav-item { justify-content: center; padding: 14px; }
+      .dashboard-content { padding: 30px; }
+    }
+
+    @media (max-width: 768px) {
+      .Dashboard-layout { flex-direction: column; padding-bottom: 70px; }
+      .dashboard-sidebar { 
+        width: 100%; height: 75px; position: fixed; bottom: 0; left: 0; right: 0; top: auto;
+        flex-direction: row; justify-content: space-between; align-items: center;
+        padding: 0 15px; z-index: 999;
+        background: rgba(5, 5, 5, 0.95);
+        border-right: none;
+        border-top: 1px solid var(--glass-border);
+      }
+      .sidebar-brand { display: none; }
+      .profile-section { display: none; }
+      .sidebar-nav { flex-direction: row; width: 100%; justify-content: space-around; gap: 0; }
+      .sidebar-nav-item { padding: 12px; border-radius: 14px; display: flex; align-items: center; justify-content: center; }
+      .sidebar-nav-item span:first-child { font-size: 1.5rem; margin: 0; }
+      .sidebar-nav-item span:last-child { display: none; }
+      .dashboard-content { padding: 15px; }
+      .dashboard-top-bar { padding: 15px; margin-bottom: 25px; flex-direction: row; gap: 10px; }
+      .dash-search { max-width: 100%; }
+      .dash-nav { display: none !important; }
+    }
+  </style>
+</head>
+<body>
+
+  <div class="toast-container" id="toastContainer"></div>
+
+  <div class="Dashboard-layout">
+    <!-- Sidebar -->
+    <aside class="dashboard-sidebar">
+      <a href="index.html" class="sidebar-brand">
+        <img src="https://geu.ac.in/wp-content/uploads/2023/03/geu_white.svg" alt="GEU Logo">
+        <span>EventHub</span>
+      </a>
+
+      <div class="profile-section">
+        <div class="avatar-wrapper" onclick="document.getElementById('avatarUpload').click();" title="Change Profile Picture">
+          <div id="sideAvatar" class="profile-avatar">JS</div>
+          <div class="avatar-edit-overlay">📷</div>
+          <input type="file" id="avatarUpload" accept="image/png, image/jpeg, image/webp" style="display:none;" onchange="uploadAvatar(this)">
+        </div>
+        <h4 id="sidebarName">Student Name</h4>
+        <p id="sidebarDept">Course & Branch</p>
+        <span id="sidebarRole" class="badge" style="background: rgba(99, 102, 241, 0.2); color: #818cf8; margin-top: 10px; display: inline-block;">STUDENT</span>
+      </div>
+
+      <nav class="sidebar-nav">
+        <a href="student-dashboard.html" class="sidebar-nav-item active">
+          <span>📊</span><span>Overview</span>
+        </a>
+        <a href="events.html" class="sidebar-nav-item">
+          <span>🔍</span><span>Browse Events</span>
+        </a>
+        <a href="my-registrations.html" class="sidebar-nav-item">
+          <span>📅</span><span>My Registrations</span>
+        </a>
+        <a href="achievements.html" class="sidebar-nav-item">
+          <span>🏆</span><span>Achievements</span>
+        </a>
+        <div style="flex: 1;"></div>
+        <a href="login.html" class="sidebar-nav-item" style="color: #f87171;">
+          <span>🚪</span><span>Logout</span>
+        </a>
+      </nav>
+    </aside>
+
+    <!-- Main Content -->
+    <main class="dashboard-content">
+      <!-- Top Bar -->
+      <nav class="dashboard-top-bar" style="position: sticky; top: 0; background: rgba(11, 12, 16, 0.6); backdrop-filter: blur(20px); border-bottom: 1px solid rgba(255,255,255,0.08); padding: 20px 40px; display: flex; justify-content: space-between; align-items: center; z-index: 90; margin-bottom: 40px;">
+        <div class="dash-search" style="flex: 1; max-width: 600px; position: relative;">
+          <span class="dash-search-icon" style="position: absolute; left: 18px; top: 50%; transform: translateY(-50%); color: rgba(255,255,255,0.4);">🔍</span>
+          <input type="text" placeholder="Search events, registrations, or achievements..." style="width: 100%; padding: 12px 20px 12px 45px; background: rgba(255,255,255,0.03); border: 1px solid rgba(255,255,255,0.08); border-radius: 50px; color: #fff; font-size: 0.9rem; outline: none; transition: var(--transition);">
+        </div>
+        <div class="dash-nav" style="display: flex; gap: 32px; margin: 0 40px;">
+          <a href="index.html" style="color: rgba(255,255,255,0.6); font-weight: 500; font-size: 0.95rem; text-decoration:none; transition: var(--transition);" onmouseover="this.style.color='#fff'" onmouseout="this.style.color='rgba(255,255,255,0.6)'">Home</a>
+          <a href="events.html" style="color: rgba(255,255,255,0.6); font-weight: 500; font-size: 0.95rem; text-decoration:none; transition: var(--transition);" onmouseover="this.style.color='#fff'" onmouseout="this.style.color='rgba(255,255,255,0.6)'">Events</a>
+          <a href="student-dashboard.html" style="color: #fff; font-weight: 600; font-size: 0.95rem; text-decoration:none;">Dashboard</a>
+        </div>
+        <div class="dash-actions" style="display: flex; align-items: center; gap: 20px;">
+          <button class="dash-action-btn" title="Notifications" style="width: 44px; height: 44px; border-radius: 12px; background: rgba(255,255,255,0.03); border: 1px solid rgba(255,255,255,0.08); color: rgba(255,255,255,0.6); display: flex; align-items: center; justify-content: center; transition: var(--transition); cursor:pointer;" onmouseover="this.style.borderColor='rgba(255,255,255,0.2)'; this.style.color='#fff'" onmouseout="this.style.borderColor='rgba(255,255,255,0.08)'; this.style.color='rgba(255,255,255,0.6)'">🔔</button>
+        </div>
+      </nav>
+
+      <div style="padding: 0 40px 40px;"> <!-- Standardized 40px padding -->
+
+      <header class="dashboard-header" style="margin-bottom: 40px;">
+        <h1 id="welcomeMsg" style="font-size: 2.2rem;">Welcome back!</h1>
+        <p>You have <span id="pendingCount" style="color: var(--color-primary); font-weight: 700;">0</span> upcoming events this week.</p>
+      </header>
+
+      <!-- Stats row -->
+      <div class="stats-row">
+        <div class="stat-card">
+          <div class="stat-icon" style="color: #6366f1;">📅</div>
+          <div class="stat-card-info">
+            <h3 id="statReg">0</h3>
+            <p>Events Registered</p>
+          </div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-icon" style="color: #10b981;">✅</div>
+          <div class="stat-card-info">
+            <h3 id="statAtt">0</h3>
+            <p>Events Attended</p>
+          </div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-icon" style="color: #f59e0b;">🏆</div>
+          <div class="stat-card-info">
+            <h3 id="statCertificates">2</h3>
+            <p>Certificates Earned</p>
+          </div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-icon" style="color: #ec4899;">⭐</div>
+          <div class="stat-card-info">
+            <h3 id="statEngagement">95</h3>
+            <p>Engagement Score</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Recent Registrations -->
+      <section class="dashboard-section">
+        <div class="section-header">
+          <h2 class="section-title"><span>📅</span> My Recent Registrations</h2>
+          <a href="my-registrations.html" class="btn btn-sm" style="background: rgba(255,255,255,0.05); border: 1px solid var(--glass-border); color: rgba(255,255,255,0.6);">View All</a>
+        </div>
+        
+        <div id="myEventsGrid" class="my-events-grid">
+          <!-- Dynamically populated -->
+          <div class="registered-card" style="height: 200px; opacity: 0.1;"></div>
+          <div class="registered-card" style="height: 200px; opacity: 0.1;"></div>
+          <div class="registered-card" style="height: 200px; opacity: 0.1;"></div>
+        </div>
+      </section>
+
+      <!-- Trending Section -->
+      <section class="dashboard-section">
+        <h2 class="section-title" style="margin-bottom: 24px;"><span>🔥</span> Trending Events</h2>
+        <div id="trendingList" style="display: grid; grid-template-columns: 1fr; gap: 14px;">
+          <!-- Loaded by JS -->
+        </div>
+        </div> <!-- End of content padding -->
+      </section>
+    </main>
+  </div>
+
+  <!-- Cropper.js -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/cropperjs/1.6.1/cropper.min.js"></script>
+  <script src="js/main.js"></script>
+  <script>
+    /* ──────────────────────────────────────────────
+       STUDENT DASHBOARD – live polling every 10s
+    ────────────────────────────────────────────── */
+
+    let prevRegCount = null;   // track changes to event registrations
+
+    /* Flash a stat number green when it updates */
+    function flashNum(id, val) {
+      const el = document.getElementById(id);
+      if (!el || el.textContent === String(val)) return;
+      el.textContent = val;
+      el.classList.add('updated');
+      setTimeout(() => el.classList.remove('updated'), 1200);
+    }
+
+    /* Days countdown helper */
+    function daysLabel(days) {
+      if (days <= 0) return 'Today!';
+      if (days === 1) return '1 day left';
+      return days + ' days left';
+    }
+
+    /* Render My Events grid */
+    function renderMyEvents(events) {
+      const grid = document.getElementById('myEventsGrid');
+      if (!events || events.length === 0) {
+        grid.innerHTML = `
+          <div class="empty-state" style="grid-column:1/-1;">
+            <div class="icon">📭</div>
+            <p>You haven't registered for any events yet.</p>
+            <a href="events.html" class="btn btn-primary btn-sm" style="margin-top:12px;">Browse Events</a>
+          </div>`;
+        return;
+      }
+
+      const newCount = events.length;
+      const isNew    = prevRegCount !== null && newCount > prevRegCount;
+      prevRegCount   = newCount;
+
+      grid.innerHTML = events.map((ev, idx) => {
+        const hasPoster = ev.poster && ev.poster !== 'assets/img/default-event.jpg';
+        const thumbStyle = hasPoster ? `background-image: url('${ev.poster}'); background-size: cover; background-position: center; border: 1px solid rgba(255,255,255,0.1);` : `background:${ev.color};`;
+
+        return `
+        <div class="registered-card ${isNew && idx === 0 ? 'new-event' : ''}">
+          <div style="display:flex;align-items:center;gap:12px;">
+            <div class="event-icon-box" style="${thumbStyle}">${hasPoster ? '' : ev.icon}</div>
+            <div>
+              <strong>${ev.name}</strong>
+              <span class="badge ${ev.status === 'full' ? 'badge-warning' : 'badge-success'}" style="display:block;margin-top:4px;">
+                ${ev.status === 'full' ? 'Event Full' : ev.days_left <= 0 ? 'Completed' : 'Upcoming'}
+              </span>
+            </div>
+          </div>
+          <div class="event-meta">
+            <div class="event-meta-item"><span>📅</span><span>${new Date(ev.event_date).toLocaleDateString('en-IN',{day:'numeric',month:'short',year:'numeric'})}</span></div>
+            <div class="event-meta-item"><span>📍</span><span>${ev.location || 'TBD'}</span></div>
+          </div>
+          <div class="countdown" style="background: rgba(99, 102, 241, 0.05); color: #818cf8; margin-bottom: 12px; padding: 10px; border-radius: 12px; border: 1px solid rgba(99, 102, 241, 0.1);"><strong>${daysLabel(ev.days_left)}</strong>until event</div>
+          ${ev.days_left > 0
+            ? `<span class="badge" style="background: rgba(99, 102, 241, 0.1); color: #818cf8; text-align:center; font-weight:700; display:block; padding:8px; border-radius:10px; border: 1px solid rgba(99, 102, 241, 0.2);">✅ Registered</span>`
+            : `<span class="badge" style="background: rgba(16, 185, 129, 0.1); color: #10b981; text-align:center; display:block; padding:8px; border-radius:10px; border: 1px solid rgba(16, 185, 129, 0.2);">✅ Attended</span>`
+          }
+        </div>`}).join('');
+    }
+
+    /* Render Trending Events */
+    function renderTrending(events) {
+      const list = document.getElementById('trendingList');
+      if (!events || events.length === 0) {
+        list.innerHTML = '<p style="color:#9ca3af;text-align:center;font-size:0.9rem;">No trending events right now.</p>';
+        return;
+      }
+      list.innerHTML = events.map(ev => {
+        const hasPoster = ev.poster && ev.poster !== 'assets/img/default-event.jpg';
+        const thumbStyle = hasPoster ? `background-image: url('${ev.poster}'); background-size: cover; background-position: center; border: 1px solid rgba(255,255,255,0.1);` : `background:${ev.color};`;
+
+        return `
+        <div style="display:flex;align-items:center;gap:14px;padding:16px;background:rgba(255,255,255,0.02);border-radius:18px;justify-content:space-between;border:1px solid rgba(255,255,255,0.05);transition:var(--transition);" onmouseover="this.style.borderColor='var(--color-primary)'; this.style.background='rgba(255,255,255,0.05)'" onmouseout="this.style.borderColor='rgba(255,255,255,0.05)'; this.style.background='rgba(255,255,255,0.02)'">
+          <div style="display:flex;align-items:center;gap:14px;">
+            <div style="width:42px;height:42px;border-radius:10px;${thumbStyle}display:flex;align-items:center;justify-content:center;font-size:1.3rem;">${hasPoster ? '' : ev.icon}</div>
+            <div>
+              <strong style="font-size:0.9rem;">${ev.name}</strong><br>
+              <span style="font-size:0.75rem;color:rgba(255,255,255,0.5);">📅 ${new Date(ev.event_date).toLocaleDateString('en-IN',{day:'numeric',month:'short'})} &nbsp;·&nbsp; ${ev.seats_left} seats left</span>
+            </div>
+          </div>
+          <a href="events.html" class="btn btn-primary btn-sm" style="padding: 8px 16px; font-size: 0.8rem;">Register</a>
+        </div>`}).join('');
+    }
+
+    /* ── Main loader ── */
+    async function loadDashboard() {
+      try {
+        const res  = await fetch('php/student_data.php', { cache: 'no-store' });
+        const data = await res.json();
+        if (!data.success) {
+            if (data.message && data.message.includes('Unauthorized')) {
+                window.location.href = 'login.html';
+                return;
+            }
+            return;
+        }
+
+        /* Sidebar */
+        const u = data.user;
+        const ava = document.getElementById('sideAvatar');
+        if (u.profile_pic) {
+          ava.style.backgroundImage = `url('${u.profile_pic}')`;
+          ava.textContent = '';
+        } else {
+          ava.style.backgroundImage = 'none';
+          ava.textContent = (u.first_name[0] + u.last_name[0]).toUpperCase();
+        }
+        document.getElementById('sidebarName').textContent = u.first_name + ' ' + u.last_name;
+        document.getElementById('sidebarDept').textContent = u.department || u.email;
+        document.getElementById('sidebarRole').textContent = u.role;
+        const name = u.first_name[0].toUpperCase() + u.first_name.slice(1);
+        document.getElementById('welcomeMsg').textContent  = 'Welcome back, ' + name + '!';
+
+        /* Stats */
+        flashNum('statReg', data.events_registered);
+        flashNum('statAtt', data.events_attended);
+
+        /* Events */
+        renderMyEvents(data.my_events);
+        renderTrending(data.trending);
+
+      } catch (e) { /* silent fail */ }
+    }
+
+    /* Kick off + poll every 10 seconds */
+    loadDashboard();
+    setInterval(loadDashboard, 10000);
+  </script>
+</body>
+</html>

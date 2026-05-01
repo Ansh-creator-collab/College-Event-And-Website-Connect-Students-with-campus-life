@@ -1,0 +1,741 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Organizer Dashboard – Manage and create events on EventHub, Graphic Era University.">
+  <title>Organizer Dashboard – EventHub</title>
+  <link rel="stylesheet" href="style.css?v=1.3">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/cropperjs/1.6.1/cropper.min.css">
+  <style>
+    #createEventPanel {
+      display: none;
+      opacity: 0;
+      transform: translateY(-20px);
+      transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+    #createEventPanel.open {
+      display: block;
+      opacity: 1;
+      transform: translateY(0);
+    }
+  </style>
+</head>
+<body style="background: var(--color-black); color: #fff; font-family: 'Inter', sans-serif; overflow-x: hidden;">
+
+  <div class="toast-container" id="toastContainer"></div>
+
+
+
+  <div class="Dashboard-layout">
+    <aside class="dashboard-sidebar">
+      <a href="index.html" class="sidebar-brand" style="display: flex; align-items: center; gap: 12px; margin-bottom: 40px; padding: 0 10px; text-decoration: none;">
+        <img src="https://geu.ac.in/wp-content/uploads/2023/03/geu_white.svg" alt="GEU Logo" style="height: 38px;">
+        <span style="font-family: 'Poppins', sans-serif; font-weight: 800; font-size: 1.4rem; background: var(--gradient-neon); -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent;">EventHub</span>
+      </a>
+      <nav class="sidebar-nav">
+        <a href="#overview" class="sidebar-nav-item active" onclick="showSection('overview', this)">
+          <span>🏠</span><span>Overview</span>
+        </a>
+        <a href="#my-events" class="sidebar-nav-item" onclick="showSection('my-events', this)">
+          <span>📅</span><span>My Events</span>
+        </a>
+        <a href="#participants" class="sidebar-nav-item" onclick="showSection('participants', this)">
+          <span>👥</span><span>Participants</span>
+        </a>
+        <a href="#analytics" class="sidebar-nav-item" onclick="showSection('analytics', this)">
+          <span>📈</span><span>Analytics</span>
+        </a>
+        <a href="#profile" class="sidebar-nav-item" onclick="showSection('profile', this)">
+          <span>⚙️</span><span>Settings</span>
+        </a>
+        <div style="margin-top: auto; padding-top: 20px; border-top: 1px solid var(--glass-border);">
+          <a href="login.html" class="sidebar-nav-item" style="color:rgba(239, 68, 68, 0.8);">
+            <span>🚪</span><span>Logout</span>
+          </a>
+        </div>
+      </nav>
+    </aside>
+
+
+    <!-- Main Content -->
+    <main class="dashboard-main" style="flex: 1; width: 100%; padding: 0; overflow-y: auto; background: #0a0a0f !important; position: relative; margin: 0;">
+      <div style="position: absolute; top:0; left:0; right:0; bottom:0; background: radial-gradient(circle at 100% 0%, rgba(99, 102, 241, 0.1) 0%, transparent 40%); pointer-events:none;"></div>
+      <!-- Top Bar -->
+      <nav class="dashboard-top-bar" style="position: sticky; top: 0; background: rgba(11, 12, 16, 0.6); backdrop-filter: blur(20px); border-bottom: 1px solid rgba(255,255,255,0.08); padding: 20px 40px; display: flex; justify-content: space-between; align-items: center; z-index: 90; margin-bottom: 40px;">
+        <div class="dash-search" style="flex: 1; max-width: 600px; position: relative;">
+          <span class="dash-search-icon" style="position: absolute; left: 18px; top: 50%; transform: translateY(-50%); color: rgba(255,255,255,0.4);">🔍</span>
+          <input type="text" placeholder="Search events, participants, or analytics..." style="width: 100%; padding: 12px 20px 12px 45px; background: rgba(255,255,255,0.03); border: 1px solid rgba(255,255,255,0.08); border-radius: 50px; color: #fff; font-size: 0.9rem; outline: none; transition: var(--transition);">
+        </div>
+        <div class="dash-nav" style="display: flex; gap: 32px; margin: 0 40px;">
+          <a href="index.html" style="color: rgba(255,255,255,0.6); font-weight: 500; font-size: 0.95rem; text-decoration:none; transition: var(--transition);" onmouseover="this.style.color='#fff'" onmouseout="this.style.color='rgba(255,255,255,0.6)'">Home</a>
+          <a href="events.html" style="color: rgba(255,255,255,0.6); font-weight: 500; font-size: 0.95rem; text-decoration:none; transition: var(--transition);" onmouseover="this.style.color='#fff'" onmouseout="this.style.color='rgba(255,255,255,0.6)'">Events</a>
+          <a href="organizer-dashboard.html" style="color: #fff; font-weight: 600; font-size: 0.95rem; text-decoration:none;">Dashboard</a>
+        </div>
+        <div class="dash-actions" style="display: flex; align-items: center; gap: 20px;">
+          <button class="dash-action-btn" title="Notifications" style="width: 44px; height: 44px; border-radius: 12px; background: rgba(255,255,255,0.03); border: 1px solid rgba(255,255,255,0.08); color: rgba(255,255,255,0.6); display: flex; align-items: center; justify-content: center; transition: var(--transition); cursor:pointer;" onmouseover="this.style.borderColor='rgba(255,255,255,0.2)'; this.style.color='#fff'" onmouseout="this.style.borderColor='rgba(255,255,255,0.08)'; this.style.color='rgba(255,255,255,0.6)'">🔔</button>
+          <button class="btn btn-primary" onclick="toggleCreateForm()" style="padding: 10px 24px; font-size: 0.85rem; border-radius: 12px;">➕ New Event</button>
+        </div>
+      </nav>
+
+      <div style="padding: 0 40px 40px; position:relative; z-index:1;"> <!-- Standardized 40px padding -->
+
+      <!-- Header -->
+      <div class="dashboard-header" style="margin-bottom: 32px;">
+        <div>
+          <h1 style="font-size: 2.2rem; font-weight: 800; color: #fff;">Organizer Dashboard</h1>
+          <p style="color: rgba(255,255,255,0.5); margin-top: 4px;">Monitor and manage campus events · <span style="color:var(--color-primary); font-weight:700;">March 15, 2026</span></p>
+        </div>
+      </div>
+
+
+      <!-- Stats Row -->
+      <div class="stats-row" id="overview">
+        <div class="stat-card">
+          <div class="stat-icon" style="background:rgba(108,99,255,0.12);">📅</div>
+          <div class="stat-card-info">
+            <h3 id="statTotal">—</h3>
+            <p>Total Events</p>
+          </div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-icon" style="background:rgba(16,185,129,0.12);">👥</div>
+          <div class="stat-card-info">
+            <h3 id="statRegs">—</h3>
+            <p>Total Registrations</p>
+          </div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-icon" style="background:rgba(245,158,11,0.12);">⭐</div>
+          <div class="stat-card-info">
+            <h3 id="statActive">—</h3>
+            <p>Active Events</p>
+          </div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-icon" style="background:rgba(245,87,108,0.12);">🏆</div>
+          <div class="stat-card-info">
+            <h3 id="statComp">—</h3>
+            <p>Completed Events</p>
+          </div>
+        </div>
+      </div>
+
+
+      <!-- Create Event Form (hidden by default) -->
+      <div class="dashboard-section" id="createEventPanel">
+        <h2 style="margin-bottom:24px; font-size:1.4rem; font-weight:800; color:#fff;">➕ Create New Event</h2>
+
+        <form id="createEventForm" action="php/create_event.php" method="POST" enctype="multipart/form-data">
+          <input type="hidden" name="event_id" id="editEventId">
+          <div class="form-grid" style="margin-bottom:16px;">
+            <div class="form-field">
+              <label class="dashboard-label" style="color:var(--color-gray-200); margin-bottom:8px; display:block;">Event Name *</label>
+              <input class="input-group" style="padding:14px; background:rgba(255,255,255,0.05); color:#fff; border:1px solid var(--glass-border); border-radius:12px; width:100%; outline:none;" type="text" name="event_name" placeholder="e.g. AI Workshop 2026" required>
+            </div>
+            <div class="form-field">
+              <label class="dashboard-label" style="color:var(--color-gray-200); margin-bottom:8px; display:block;">Category *</label>
+              <select class="input-group" style="padding:14px; background:rgba(255,255,255,0.05); color:#fff; border:1px solid var(--glass-border); border-radius:12px; width:100%; outline:none;" name="category" required>
+                <option value="" style="background:var(--color-black);">Select Category</option>
+                <option value="technology" style="background:var(--color-black);">Technology</option>
+                <option value="cultural" style="background:var(--color-black);">Cultural</option>
+                <option value="sports" style="background:var(--color-black);">Sports</option>
+                <option value="academic" style="background:var(--color-black);">Academic</option>
+                <option value="workshop" style="background:var(--color-black);">Workshop</option>
+              </select>
+            </div>
+            <div class="form-field">
+              <label class="dashboard-label" style="color:var(--color-gray-200); margin-bottom:8px; display:block;">Event Date *</label>
+              <input class="input-group" style="padding:14px; background:rgba(255,255,255,0.05); color:#fff; border:1px solid var(--glass-border); border-radius:12px; width:100%; outline:none;" type="date" name="event_date" required>
+            </div>
+            <div class="form-field">
+              <label class="dashboard-label" style="color:var(--color-gray-200); margin-bottom:8px; display:block;">Time *</label>
+              <input class="input-group" style="padding:14px; background:rgba(255,255,255,0.05); color:#fff; border:1px solid var(--glass-border); border-radius:12px; width:100%; outline:none;" type="time" name="event_time" required>
+            </div>
+            <div class="form-field">
+              <label class="dashboard-label" style="color:var(--color-gray-200); margin-bottom:8px; display:block;">Venue *</label>
+              <input class="input-group" style="padding:14px; background:rgba(255,255,255,0.05); color:#fff; border:1px solid var(--glass-border); border-radius:12px; width:100%; outline:none;" type="text" name="venue" placeholder="e.g. Seminar Hall A" required>
+            </div>
+            <div class="form-field">
+              <label class="dashboard-label" style="color:var(--color-gray-200); margin-bottom:8px; display:block;">Max Capacity *</label>
+              <input class="input-group" style="padding:14px; background:rgba(255,255,255,0.05); color:#fff; border:1px solid var(--glass-border); border-radius:12px; width:100%; outline:none;" type="number" name="capacity" placeholder="e.g. 200" required min="1">
+            </div>
+
+          </div>
+
+          <!-- Poster Upload Section -->
+          <div style="margin-bottom:24px;">
+            <label class="dashboard-label" style="color:var(--color-gray-200); margin-bottom:12px; display:block;">Event Poster *</label>
+            <div id="posterPreviewArea" style="width:100%; aspect-ratio:1200/630; border:2px dashed rgba(255,255,255,0.15); border-radius:16px; display:flex; flex-direction:column; align-items:center; justify-content:center; background:rgba(255,255,255,0.02); cursor:pointer; transition:var(--transition); overflow:hidden; position:relative;" onmouseover="this.style.borderColor='var(--color-primary)';this.style.background='rgba(255,255,255,0.05)'" onmouseout="this.style.borderColor='rgba(255,255,255,0.15)';this.style.background='rgba(255,255,255,0.02)'" onclick="document.getElementById('eventPosterInput').click()">
+              <div id="posterPlaceholder" style="text-align:center; padding:20px;">
+                <div style="font-size:2.8rem; margin-bottom:12px;">🖼️</div>
+                <p style="font-size:0.95rem; color:var(--color-gray-400); font-weight:500;">Click to upload event poster</p>
+                <p style="font-size:0.75rem; color:rgba(255,255,255,0.3); margin-top:6px;">Recommended: 1200x630 (PNG, JPG, WebP)</p>
+              </div>
+              <img id="posterPreviewImg" style="width:100%; height:100%; object-fit:contain; display:none; background: #000;">
+              <div id="removePosterBtn" style="position:absolute; top:12px; right:12px; background:rgba(239, 68, 68, 0.9); width:32px; height:32px; border-radius:50%; display:none; align-items:center; justify-content:center; color:white; font-size:1.1rem; cursor:pointer; z-index:10;" onclick="event.stopPropagation(); removePoster()">✕</div>
+            </div>
+            <input type="file" id="eventPosterInput" name="poster" accept="image/*" style="display:none;" onchange="previewPoster(this)">
+          </div>
+          <div style="margin-bottom:24px;">
+            <label class="dashboard-label" style="color:var(--color-gray-200); margin-bottom:8px; display:block;">Description *</label>
+            <textarea name="description" rows="4" placeholder="Provide a detailed description of your event, agenda, and rules..." required 
+              style="width:100%; padding:14px; background:rgba(255,255,255,0.05); color:#fff; border:1px solid var(--glass-border); border-radius:12px; outline:none; transition: var(--transition); font-family:inherit; resize:vertical; min-height:100px;"></textarea>
+          </div>
+          <div style="display:flex; gap:12px;">
+            <button type="submit" class="btn btn-primary">🚀 Publish Event</button>
+            <button type="button" class="btn btn-ghost" onclick="toggleCreateForm()">Cancel</button>
+          </div>
+        </form>
+      </div>
+
+      <!-- Active Events Table -->
+      <div class="dashboard-section" id="my-events">
+        <div class="section-header">
+          <h2 style="font-size:1.4rem; font-weight:800; color:#fff;">📅 My Active Events</h2>
+          <select class="input-group" style="width:auto; padding:8px 14px; background:rgba(255,255,255,0.05); color:#fff; border:1px solid var(--glass-border); border-radius:8px;">
+            <option style="background:var(--color-black);">All Events</option>
+            <option style="background:var(--color-black);">Active</option>
+            <option style="background:var(--color-black);">Completed</option>
+            <option style="background:var(--color-black);">Cancelled</option>
+          </select>
+        </div>
+
+        <div class="data-table-container">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>Event Name</th>
+                <th>Date</th>
+                <th>Venue</th>
+                <th>Registered</th>
+                <th>Status</th>
+                <th>Actions</th>
+              </tr>
+            </thead>
+            <tbody id="eventsTableBody">
+              <!-- Dynamically loaded -->
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+
+      <!-- Analytics Chart -->
+      <div class="dashboard-section" id="analytics">
+        <div class="section-header">
+          <h2 style="font-size:1.4rem; font-weight:800; color:#fff;">📈 Registration Analytics</h2>
+          <span style="font-size:0.82rem;color:var(--color-gray-400);">Last 7 days</span>
+        </div>
+
+        <div class="chart-bar" id="chartBar">
+          <!-- Bars injected by JS -->
+        </div>
+        <div style="display:flex; gap:8px; margin-top:12px; flex-wrap:wrap;">
+          <span style="font-size:0.78rem;color:#6b7280;">📈 Total this week: <strong style="color:#6c63ff;">247 registrations</strong></span>
+        </div>
+      </div>
+
+      <!-- Recent Registrations -->
+      <div class="dashboard-section" id="participants">
+        <div class="section-header">
+          <h2 style="font-size:1.4rem; font-weight:800; color:#fff;">👥 Recent Registrations</h2>
+          <button class="btn btn-ghost btn-sm" onclick="showToast('Loading full registration list...', 'info')">View All</button>
+        </div>
+
+        <div class="data-table-container">
+          <table class="data-table">
+            <thead>
+            <thead>
+              <tr><th>Student Name</th><th>Student ID</th><th>Course/Branch</th><th>Event</th><th>Phone Number</th><th>Registered On</th></tr>
+            </thead>
+            </thead>
+            <tbody id="recentRegistrations">
+              <!-- Dynamically loaded -->
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      </div> <!-- End of content padding -->
+    </main>
+  </div>
+
+  <!-- Confirm Delete Modal -->
+  <div class="modal-overlay" id="deleteModal">
+    <div class="modal" style="max-width:400px; text-align:center;">
+      <div style="font-size:3rem; margin-bottom:16px;">⚠️</div>
+      <h3 style="margin-bottom:10px;">Delete Event?</h3>
+      <p id="deleteEventName" style="color:#6b7280; margin-bottom:24px;"></p>
+      <div style="display:flex; gap:12px;">
+        <button class="btn btn-ghost" style="flex:1" onclick="document.getElementById('deleteModal').classList.remove('active')">Cancel</button>
+        <button class="btn" style="flex:1; background:#ef4444; color:white;" id="confirmDeleteFinalBtn">Delete</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Poster Cropper Modal -->
+  <div class="modal-overlay" id="posterCropperModal">
+    <div class="modal" style="max-width: 800px;">
+      <div class="modal-header">
+        <h2 style="font-weight:800; font-size:1.4rem;">Adjust Event Poster</h2>
+        <button class="modal-close" onclick="document.getElementById('posterCropperModal').classList.remove('active')">&times;</button>
+      </div>
+      <div style="max-height: 50vh; overflow:hidden; background:#000; border-radius:12px; margin-bottom:20px;">
+        <img id="posterCropperImg" src="" alt="Cropper Image" style="max-width: 100%;">
+      </div>
+      <div style="display:flex; gap:12px; justify-content:flex-end;">
+        <button class="btn btn-ghost" onclick="document.getElementById('posterCropperModal').classList.remove('active')">Cancel</button>
+        <button id="savePosterCropBtn" class="btn btn-primary">Save Crop</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/cropperjs/1.6.1/cropper.min.js"></script>
+  <script src="js/main.js"></script>
+  <script>
+    let currentDeleteId = null;
+
+    function confirmDelete(id, name) {
+      currentDeleteId = id;
+      document.getElementById('deleteEventName').textContent = `Are you sure you want to delete "${name}"? This action will also remove all registrations for this event.`;
+      document.getElementById('deleteModal').classList.add('active');
+    }
+
+    document.getElementById('confirmDeleteFinalBtn').addEventListener('click', async () => {
+        if (!currentDeleteId) return;
+        
+        try {
+            const fd = new FormData();
+            fd.append('event_id', currentDeleteId);
+            
+            const resp = await fetch('php/delete_event.php', { method: 'POST', body: fd });
+            const data = await resp.json();
+            
+            document.getElementById('deleteModal').classList.remove('active');
+            
+            if (data.success) {
+                showToast(data.message, 'success');
+                loadOrganizerDashboard(); // Refresh
+            } else {
+                showToast(data.message, 'error');
+            }
+        } catch (e) {
+            showToast('Failed to delete event.', 'error');
+        }
+    });
+
+    function toggleCreateForm() {
+      const panel = document.getElementById('createEventPanel');
+      panel.classList.toggle('open');
+      if (panel.classList.contains('open')) {
+        panel.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      }
+    }
+
+    // Build analytics chart
+    const chartData = [
+      { day: 'Mon', val: 32 },
+      { day: 'Tue', val: 45 },
+      { day: 'Wed', val: 28 },
+      { day: 'Thu', val: 60 },
+      { day: 'Fri', val: 38 },
+      { day: 'Sat', val: 22 },
+      { day: 'Sun', val: 22 },
+    ];
+    const maxVal = Math.max(...chartData.map(d => d.val));
+    const chartBar = document.getElementById('chartBar');
+    chartData.forEach(d => {
+      const pct = Math.round((d.val / maxVal) * 100);
+      chartBar.innerHTML += `
+        <div class="bar-group">
+          <div class="bar" style="height: ${pct}%; background:linear-gradient(180deg,#6c63ff,#a78bfa);" title="${d.val} registrations"></div>
+          <span class="bar-label">${d.day}<br><strong>${d.val}</strong></span>
+        </div>`;
+    });
+
+    // Section navigation
+    function showSection(sec, el) {
+      if (el) {
+        document.querySelectorAll('.sidebar-nav-item').forEach(i => i.classList.remove('active'));
+        el.classList.add('active');
+      }
+      
+      const target = document.getElementById(sec);
+      if (target) {
+        const offset = 90; // Fixed navbar height (72px) + 18px padding
+        const top = target.getBoundingClientRect().top + window.pageYOffset - offset;
+        window.scrollTo({ top, behavior: 'smooth' });
+      }
+    }
+
+    // --- Dynamic Data Loading ---
+    async function loadOrganizerDashboard() {
+        try {
+            const resp = await fetch('php/organizer_data.php');
+            const data = await resp.json();
+            if (!data.success) {
+                if (data.message.includes('Unauthorized')) window.location.href = 'login.html';
+                return;
+            }
+
+            // 1. Stats
+            document.getElementById('statTotal').textContent = data.stats.total;
+            document.getElementById('statRegs').textContent = data.stats.total_regs;
+            document.getElementById('statActive').textContent = data.stats.active;
+            document.getElementById('statComp').textContent = data.stats.completed;
+
+            // 2. Events Table
+            const tbody = document.getElementById('eventsTableBody');
+            if (data.events.length === 0) {
+                tbody.innerHTML = '<tr><td colspan="6" style="text-align:center; padding:40px; color:#6b7280;">No events created yet.</td></tr>';
+            } else {
+                tbody.innerHTML = data.events.map(ev => {
+                    const pct = Math.min(100, Math.round((ev.registered_count / ev.max_capacity) * 100));
+                    const isPast = new Date(ev.event_date) < new Date();
+                    const statusClass = isPast ? 'badge-warning' : (ev.registered_count >= ev.max_capacity ? 'badge-warning' : 'badge-success');
+                    const statusDot = isPast ? 'dot-red' : (ev.registered_count >= ev.max_capacity ? 'dot-yellow' : 'dot-green');
+                    const statusText = isPast ? 'Completed' : (ev.registered_count >= ev.max_capacity ? 'Full' : 'Active');
+
+                    return `
+                        <tr>
+                            <td>
+                                <div style="display:flex; align-items:center; gap:12px;">
+                                    <div style="width:40px; height:40px; border-radius:10px; background:${ev.poster ? `url('${ev.poster}') center/cover` : 'linear-gradient(135deg,#6c63ff,#f5576c)'}; display:flex; align-items:center; justify-content:center; font-size:1.1rem; color:white; border:1px solid rgba(255,255,255,0.05);">
+                                        ${ev.poster ? '' : '⚡'}
+                                    </div>
+                                    <div><strong>${ev.name}</strong><br><span style="font-size:0.78rem;color:#6b7280;">${ev.category}</span></div>
+                                </div>
+                            </td>
+                            <td>${new Date(ev.event_date).toLocaleDateString('en-IN', {day:'numeric', month:'short', year:'numeric'})}</td>
+                            <td>${ev.venue}</td>
+                            <td>
+                                <strong>${ev.registered_count}</strong> / ${ev.max_capacity}
+                                <div class="progress-bar" style="margin-top:4px;"><div class="progress-fill" style="width:${pct}%"></div></div>
+                            </td>
+                            <td><span class="badge ${statusClass}"><span class="status-dot ${statusDot}"></span>${statusText}</span></td>
+                            <td>
+                                <div style="display:flex; gap:6px;">
+                                    <button class="btn btn-outline btn-sm" onclick="viewParticipants(${ev.id}, '${ev.name.replace(/'/g, "\\'")}')">View</button>
+                                    <button class="btn btn-ghost btn-sm" onclick="editEvent(${ev.id})">Edit</button>
+                                    <button class="btn btn-ghost btn-sm" style="color:#ef4444;" onclick="confirmDelete(${ev.id}, '${ev.name.replace(/'/g, "\\'")}')">Delete</button>
+                                </div>
+                            </td>
+                        </tr>
+                    `;
+                }).join('');
+            }
+
+            // 3. Recent Regs
+            const regsBody = document.getElementById('recentRegistrations');
+            if (data.recent_regs.length === 0) {
+                regsBody.innerHTML = '<tr><td colspan="6" style="text-align:center; padding:20px; color:#6b7280;">No registrations yet.</td></tr>';
+            } else {
+                regsBody.innerHTML = data.recent_regs.map(r => `
+                    <tr>
+                        <td><strong>${r.full_name}</strong></td>
+                        <td><code style="background:rgba(108,99,255,0.1); padding:2px 6px; border-radius:4px; font-size:0.85rem;">${r.student_id}</code></td>
+                        <td><span style="font-size:0.9rem;">${r.course}</span><br><span style="font-size:0.78rem;color:#6b7280;">${r.branch}</span></td>
+                        <td><strong>${r.event_name}</strong></td>
+                        <td>${r.phone}</td>
+                        <td>${new Date(r.registration_date).toLocaleDateString('en-IN', {day:'numeric', month:'short'})}</td>
+                    </tr>
+                `).join('');
+            }
+
+        } catch (e) { console.error('Dashboard error:', e); }
+    }
+
+    // Create event form
+    document.getElementById('createEventForm').addEventListener('submit', async function(e) {
+      e.preventDefault();
+      const submitBtn = this.querySelector('button[type="submit"]');
+      const isEdit = this.event_id && this.event_id.value;
+      submitBtn.disabled = true;
+      submitBtn.textContent = isEdit ? 'Updating...' : 'Publishing...';
+
+      const fd = new FormData(this);
+      
+      // If we have a cropped image in preview, use it!
+      const img = document.getElementById('posterPreviewImg');
+      if (img.style.display === 'block' && img.src.startsWith('data:')) {
+          try {
+              const resp = await fetch(img.src);
+              const blob = await resp.blob();
+              fd.set('poster', blob, originalFile ? originalFile.name : 'poster.webp');
+          } catch(err) { console.error('Blob conversion failed', err); }
+      }
+
+      fetch('php/create_event.php', { method: 'POST', body: fd })
+        .then(res => res.json())
+        .then(data => {
+            if (data.success) {
+                showToast(data.message, 'success');
+                if (isEdit) {
+                    cancelEdit();
+                } else {
+                    this.reset();
+                    if (typeof removePoster === 'function') removePoster();
+                }
+                
+                // Close the form panel after successful submission
+                const panel = document.getElementById('createEventPanel');
+                if (panel) panel.classList.remove('open');
+                
+                loadOrganizerDashboard();
+            } else {
+                showToast(data.message, 'error');
+            }
+        })
+        .catch(err => showToast('Failed to save event.', 'error'))
+        .finally(() => {
+            submitBtn.disabled = false;
+            submitBtn.textContent = isEdit ? '💾 Save Changes' : '🚀 Publish Event';
+        });
+    });
+
+    // Initial load
+    loadOrganizerDashboard();
+
+    // Live Polling - every 10 seconds
+    setInterval(loadOrganizerDashboard, 10000);
+
+    // Poster Preview Logic
+    let posterCropper = null;
+    let originalFile = null;
+
+    function previewPoster(input) {
+      if (input.files && input.files[0]) {
+        originalFile = input.files[0];
+        const reader = new FileReader();
+        reader.onload = function(e) {
+          const modal = document.getElementById('posterCropperModal');
+          const image = document.getElementById('posterCropperImg');
+          image.src = e.target.result;
+          modal.classList.add('active');
+
+          if (posterCropper) posterCropper.destroy();
+          posterCropper = new Cropper(image, {
+            aspectRatio: 1200 / 630,
+            viewMode: 1,
+            autoCropArea: 0.9,
+            dragMode: 'move'
+          });
+        }
+        reader.readAsDataURL(originalFile);
+      }
+    }
+
+    function removePoster() {
+      const input = document.getElementById('eventPosterInput');
+      const area = document.getElementById('posterPreviewArea');
+      const placeholder = document.getElementById('posterPlaceholder');
+      const img = document.getElementById('posterPreviewImg');
+      const removeBtn = document.getElementById('removePosterBtn');
+
+      if (input) input.value = '';
+      if (img) { img.style.display = 'none'; img.src = ''; }
+      if (placeholder) placeholder.style.display = 'block';
+      if (removeBtn) removeBtn.style.display = 'none';
+      if (area) area.style.borderStyle = 'dashed';
+    }
+
+    // Modal save button
+    document.getElementById('savePosterCropBtn').onclick = function() {
+      if (!posterCropper) return;
+      const canvas = posterCropper.getCroppedCanvas({ width: 1200, height: 630 });
+      const img = document.getElementById('posterPreviewImg');
+      const placeholder = document.getElementById('posterPlaceholder');
+      const removeBtn = document.getElementById('removePosterBtn');
+      const area = document.getElementById('posterPreviewArea');
+
+      img.src = canvas.toDataURL('image/webp', 0.9);
+      img.style.display = 'block';
+      placeholder.style.display = 'none';
+      removeBtn.style.display = 'flex';
+      area.style.borderStyle = 'solid';
+
+      document.getElementById('posterCropperModal').classList.remove('active');
+    };
+  </script>
+
+  <!-- Modal: View Participants -->
+  <div id="participantsModal" class="modal-overlay">
+    <div class="modal-content" style="max-width: 900px; max-height: 85vh; padding: 0; display: flex; flex-direction: column;">
+      <div style="padding: 24px 32px; border-bottom: 1px solid rgba(255,255,255,0.08); display: flex; justify-content: space-between; align-items: center; background: rgba(255,255,255,0.02);">
+        <div>
+          <h2 id="modalTargetEvent" style="font-size: 1.4rem; font-weight: 800; color: #fff;">Event Participants</h2>
+          <p id="participantCount" style="font-size: 0.82rem; color: rgba(255,255,255,0.5); margin-top: 4px;">Loading roster...</p>
+        </div>
+        <button class="btn btn-ghost" style="width: 44px; height: 44px; border-radius: 50%; font-size: 1.4rem;" onclick="document.getElementById('participantsModal').classList.remove('active')">✕</button>
+      </div>
+      
+      <div style="flex: 1; overflow-y: auto; padding: 0 32px 32px;">
+        <div class="data-table-container" style="border: none; background: transparent; padding: 0; box-shadow: none; margin: 20px 0;">
+          <table class="data-table">
+            <thead>
+              <tr style="border-bottom: 2px solid rgba(255,255,255,0.1);">
+                <th style="padding: 16px 12px; font-weight: 700; color: #94a3b8;">Student Name</th>
+                <th style="padding: 16px 12px; font-weight: 700; color: #94a3b8;">Student ID</th>
+                <th style="padding: 16px 12px; font-weight: 700; color: #94a3b8;">Course/Branch</th>
+                <th style="padding: 16px 12px; font-weight: 700; color: #94a3b8;">Phone Number</th>
+                <th style="padding: 16px 12px; font-weight: 700; color: #94a3b8;">Registered On</th>
+              </tr>
+            </thead>
+            <tbody id="participantListTable">
+              <!-- Participants will be injected here -->
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    async function editEvent(eventId) {
+      const panel = document.getElementById('createEventPanel');
+      const title = panel.querySelector('h2');
+      const form = document.getElementById('createEventForm');
+      const submitBtn = form.querySelector('button[type="submit"]');
+
+      // Scroll to top to see edit form
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+      title.innerHTML = "✏️ Edit Event Details";
+      submitBtn.innerHTML = "💾 Save Changes";
+      
+      // Ensure panel is visible and active
+      panel.classList.add('open');
+
+      try {
+        const response = await fetch(`php/get_event_details.php?id=${eventId}`);
+        const data = await response.json();
+
+        if (data.success) {
+          const ev = data.event;
+          
+          // Defensively split date/time
+          let parts = ev.event_date.split(' ');
+          let date = parts[0] || '';
+          let time = parts[1] || '08:00:00'; // Default time if missing
+
+          form.event_id.value = ev.id;
+          form.event_name.value = ev.name;
+          form.category.value = ev.category;
+          form.event_date.value = date;
+          form.event_time.value = (time && time.length >= 5) ? time.substring(0, 5) : "08:00"; 
+          form.venue.value = ev.venue;
+          form.capacity.value = ev.max_capacity;
+          form.description.value = ev.description;
+
+          // If there's an existing poster, show it in the preview
+          if (ev.poster && ev.poster.trim() !== "" && ev.poster !== "assets/img/default-event.jpg") {
+            const preview = document.getElementById('posterPreviewImg');
+            const placeholder = document.getElementById('posterPlaceholder');
+            const removeBtn = document.getElementById('removePosterBtn');
+            
+            if(preview) {
+              preview.src = ev.poster;
+              preview.style.display = 'block';
+            }
+            if(placeholder) placeholder.style.display = 'none';
+            if(removeBtn) removeBtn.style.display = 'flex';
+          }
+
+          // Add a Cancel button if it doesn't exist
+          if (!document.getElementById('cancelEditBtn')) {
+            const cancelBtn = document.createElement('button');
+            cancelBtn.id = 'cancelEditBtn';
+            cancelBtn.type = 'button';
+            cancelBtn.className = 'btn btn-outline';
+            cancelBtn.style.flex = '1';
+            cancelBtn.innerText = 'Cancel Edit';
+            cancelBtn.onclick = cancelEdit;
+            submitBtn.parentElement.appendChild(cancelBtn);
+          }
+        } else {
+          showToast(data.message, 'error');
+        }
+      } catch (err) {
+        showToast('System Error fetching event details.', 'error');
+        console.error(err);
+      }
+    }
+
+    function cancelEdit() {
+      const panel = document.getElementById('createEventPanel');
+      const title = panel.querySelector('h2');
+      const form = document.getElementById('createEventForm');
+      const submitBtn = form.querySelector('button[type="submit"]');
+
+      form.reset();
+      form.event_id.value = "";
+      panel.classList.remove('open');
+      title.innerHTML = "➕ Create New Event";
+      submitBtn.innerHTML = "🚀 Publish Event";
+      
+      const cancelBtn = document.getElementById('cancelEditBtn');
+      if (cancelBtn) cancelBtn.remove();
+
+      // Reset poster preview
+      const preview = document.getElementById('posterPreviewImg');
+      const placeholder = document.getElementById('posterPlaceholder');
+      const removeBtn = document.getElementById('removePosterBtn');
+      
+      if(preview) {
+        preview.src = "";
+        preview.style.display = 'none';
+      }
+      if(placeholder) placeholder.style.display = 'block';
+      if(removeBtn) removeBtn.style.display = 'none';
+      
+      // Clear cropper if active
+      if (typeof cropper !== 'undefined' && cropper) {
+          cropper.destroy();
+          cropper = null;
+      }
+    }
+
+    async function viewParticipants(eventId, eventName) {
+      const modal = document.getElementById('participantsModal');
+      const table = document.getElementById('participantListTable');
+      const countText = document.getElementById('participantCount');
+      const targetName = document.getElementById('modalTargetEvent');
+
+      targetName.innerText = eventName;
+      countText.innerText = "Fetching participants...";
+      table.innerHTML = `<tr><td colspan="5" style="text-align:center; padding:60px; color:rgba(255,255,255,0.4);">🔍 Scanning registration database...</td></tr>`;
+      modal.classList.add('active');
+
+      try {
+        const response = await fetch(`php/get_event_participants.php?event_id=${eventId}`);
+        const data = await response.json();
+
+        if (data.success) {
+          countText.innerText = `${data.participants.length} verified participant(s)`;
+          
+          if (data.participants.length === 0) {
+            table.innerHTML = `<tr><td colspan="5" style="text-align:center; padding:60px; color:rgba(255,255,255,0.4);">❌ No registrations found for this event yet.</td></tr>`;
+            return;
+          }
+
+          table.innerHTML = data.participants.map(p => `
+            <tr style="border-bottom: 1px solid rgba(255,255,255,0.05);">
+              <td style="padding: 16px 12px;"><strong>${p.full_name}</strong></td>
+              <td style="padding: 16px 12px;"><code style="background:rgba(108,99,255,0.1); padding:2px 6px; border-radius:4px; font-size:0.85rem;">${p.student_id}</code></td>
+              <td style="padding: 16px 12px;"><span style="font-size:0.9rem;">${p.course}</span><br><span style="font-size:0.78rem;color:#6b7280;">${p.branch || 'General'}</span></td>
+              <td style="padding: 16px 12px; font-weight: 600;">${p.phone}</td>
+              <td style="padding: 16px 12px; color: #94a3b8; font-size: 0.85rem;">${new Date(p.registration_date).toLocaleDateString('en-IN', {day:'numeric', month:'short', year:'numeric'})}</td>
+            </tr>
+          `).join('');
+        } else {
+          showToast(data.message, 'error');
+          modal.classList.remove('active');
+        }
+      } catch (err) {
+        showToast('System Error fetching roster.', 'error');
+        console.error(err);
+      }
+    }
+  </script>
+</body>
+</html>
